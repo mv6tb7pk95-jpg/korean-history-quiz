@@ -2,19 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한국사 현대사 단답 퀴즈</title>
+<script>document.documentElement.dataset.theme=localStorage.getItem("khq_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2233;--sub:#667085;--line:#e3e8ef;--pri:#1d4ed8;--priD:#1e40af;--ok:#15803d;--okBg:#ecfdf3;--no:#b42318;--noBg:#fef3f2}
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2233;--sub:#667085;--line:#e3e8ef;--pri:#1d4ed8;--priD:#1e40af;--ok:#15803d;--okBg:#ecfdf3;--no:#b42318;--noBg:#fef3f2;--act:#eef2f7;--tagBg:#eaf0ff;--tagFg:#1d4ed8}
+[data-theme=dark]{--bg:#0f141c;--card:#182030;--ink:#e6eaf2;--sub:#98a2b3;--line:#2a3445;--pri:#3b66f0;--priD:#2f56d6;--ok:#4ade80;--okBg:#10281a;--no:#f97066;--noBg:#2e1614;--act:#202a3c;--tagBg:#1d2a4d;--tagFg:#8fb0ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
-.wrap{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 40px}
+.wrap{max-width:680px;margin:0 auto;padding:calc(52px + env(safe-area-inset-top)) 18px 40px}
 h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.3px}
 .sub{color:var(--sub);font-size:14px;margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
 .card h2{font-size:14px;color:var(--sub);margin:0 0 12px;font-weight:600}
-.btn{display:block;width:100%;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;text-align:left;margin-bottom:8px;cursor:pointer;font-family:inherit}
-.btn:active{background:#eef2f7}
+.btn{display:block;width:100%;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;text-align:left;margin-bottom:8px;cursor:pointer;font-family:inherit}
+.btn:active{background:var(--act)}
 .btn small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
 .btn:disabled{opacity:.45;cursor:default}
 .pri{background:var(--pri);border-color:var(--pri);color:#fff;text-align:center;font-weight:600}
@@ -26,9 +29,9 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.3px}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 16px}
 .bar>i{display:block;height:100%;background:var(--pri);width:0;transition:width .25s}
 .meta{display:flex;justify-content:space-between;color:var(--sub);font-size:13px}
-.tag{display:inline-block;font-size:12px;color:var(--pri);background:#eaf0ff;border-radius:6px;padding:2px 8px;margin-bottom:10px}
+.tag{display:inline-block;font-size:12px;color:var(--tagFg);background:var(--tagBg);border-radius:6px;padding:2px 8px;margin-bottom:10px}
 .q{font-size:19px;font-weight:600;letter-spacing:-.2px;margin:0 0 16px}
-input[type=text]{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;font-family:inherit;outline:none;background:#fff;color:var(--ink)}
+input[type=text]{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;font-family:inherit;outline:none;background:var(--card);color:var(--ink)}
 input[type=text]:focus{border-color:var(--pri)}
 .fb{border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
 .fb.ok{background:var(--okBg);color:var(--ok)}
@@ -41,9 +44,11 @@ input[type=text]:focus{border-color:var(--pri)}
 .wl li:first-child{border-top:none}
 .wl .a{color:var(--no);font-weight:600}
 .hide{display:none}
+.themeBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;z-index:10;padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:13px;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
+<button class="themeBtn" id="theme" type="button"></button>
 <div class="wrap">
 
 <section id="home">
@@ -149,6 +154,9 @@ const Q=[
 ];
 
 const $=id=>document.getElementById(id);
+function themeLabel(){$("theme").textContent=document.documentElement.dataset.theme==="dark"?"라이트 모드":"다크 모드"}
+$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("khq_theme",t);themeLabel()};
+themeLabel();
 const norm=s=>s.toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
 const KEY="khq_v1";
 let store=JSON.parse(localStorage.getItem(KEY)||'{"wrong":[],"best":null,"runs":0}');
