@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한국사 현대사 단답 퀴즈</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2233;--sub:#667085;--line:#e3e8ef;--pri:#1d4ed8;--priD:#1e40af;--ok:#15803d;--okBg:#ecfdf3;--no:#b42318;--noBg:#fef3f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 40px}
+h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.3px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:14px;color:var(--sub);margin:0 0 12px;font-weight:600}
+.btn{display:block;width:100%;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;text-align:left;margin-bottom:8px;cursor:pointer;font-family:inherit}
+.btn:active{background:#eef2f7}
+.btn small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.pri{background:var(--pri);border-color:var(--pri);color:#fff;text-align:center;font-weight:600}
+.pri:active{background:var(--priD)}
+.row{display:flex;gap:8px}
+.row .btn{text-align:center;margin-bottom:0}
+.toggle{display:flex;align-items:center;justify-content:space-between;font-size:15px;padding:4px 2px}
+.toggle input{width:44px;height:26px;accent-color:var(--pri)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 16px}
+.bar>i{display:block;height:100%;background:var(--pri);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--sub);font-size:13px}
+.tag{display:inline-block;font-size:12px;color:var(--pri);background:#eaf0ff;border-radius:6px;padding:2px 8px;margin-bottom:10px}
+.q{font-size:19px;font-weight:600;letter-spacing:-.2px;margin:0 0 16px}
+input[type=text]{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;font-family:inherit;outline:none;background:#fff;color:var(--ink)}
+input[type=text]:focus{border-color:var(--pri)}
+.fb{border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.fb.ok{background:var(--okBg);color:var(--ok)}
+.fb.no{background:var(--noBg);color:var(--no)}
+.fb b{font-size:17px}
+.link{background:none;border:none;color:var(--sub);font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer;font-family:inherit}
+.score{font-size:44px;font-weight:700;margin:6px 0;letter-spacing:-1px}
+.wl{margin:0;padding:0;list-style:none}
+.wl li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.wl li:first-child{border-top:none}
+.wl .a{color:var(--no);font-weight:600}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <h1>한국사 현대사 단답 퀴즈</h1>
+  <p class="sub">6·25 전쟁부터 오늘날까지 · 총 <span id="total"></span>문항</p>
+  <div class="card">
+    <h2>범위 선택</h2>
+    <div id="modes"></div>
+  </div>
+  <div class="card">
+    <h2>설정</h2>
+    <label class="toggle"><span>문제 순서 섞기</span><input type="checkbox" id="shuffle" checked></label>
+  </div>
+  <div class="card">
+    <h2>기록</h2>
+    <p id="stat" class="sub" style="margin:0 0 10px"></p>
+    <button class="btn" id="resetBtn" style="margin:0;text-align:center">기록 초기화</button>
+  </div>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="meta"><span id="pos"></span><span id="sc"></span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="card">
+    <span class="tag" id="part"></span>
+    <p class="q" id="qt"></p>
+    <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="정답 입력">
+    <div id="fb"></div>
+    <div class="row" id="acts" style="margin-top:12px">
+      <button class="btn" id="skip">모르겠어요</button>
+      <button class="btn pri" id="submit">제출</button>
+    </div>
+    <div id="after" class="hide">
+      <button class="btn pri" id="next" style="margin-top:4px">다음 문제</button>
+      <button class="link hide" id="override">내 답이 맞았어요 (정답 처리)</button>
+    </div>
+  </div>
+  <button class="link" id="quit">그만하기</button>
+</section>
+
+<section id="result" class="hide">
+  <div class="card" style="text-align:center">
+    <h2>결과</h2>
+    <div class="score" id="rs"></div>
+    <p class="sub" id="rp" style="margin:0"></p>
+  </div>
+  <div class="card hide" id="wrongCard">
+    <h2>틀린 문제</h2>
+    <ul class="wl" id="wl"></ul>
+  </div>
+  <button class="btn pri" id="again">다시 풀기</button>
+  <button class="btn" id="retryWrong" style="text-align:center">틀린 문제만 다시 풀기</button>
+  <button class="btn" id="toHome" style="text-align:center">처음으로</button>
+</section>
+
+</div>
+<script>
+const P=["Ⅰ. 6·25 전쟁과 분단 고착화","Ⅰ. 민주주의의 시련과 발전","Ⅱ. 산업화와 사회·문화","Ⅲ·Ⅳ. 오늘날의 대한민국·북한"];
+const Q=[
+{p:0,q:"미국이 태평양 방위선에서 한국을 제외한 선언은?",d:"애치슨 선언",a:["애치슨선언","애치슨"]},
+{p:0,q:"서울 수복의 계기가 된 작전은?",d:"인천 상륙 작전",a:["인천상륙작전","인천상륙"]},
+{p:0,q:"중국군 개입으로 서울을 다시 빼앗긴 사건은?",d:"1·4 후퇴",a:["14후퇴","1월4일후퇴","일사후퇴"]},
+{p:0,q:"정전 협정에 서명하지 않은 당사자는?",d:"한국(대한민국)",a:["한국","대한민국","남한","이승만정부"]},
+{p:0,q:"정전 협정 직후 체결되어 미군이 계속 주둔하게 된 조약은?",d:"한미 상호 방위 조약",a:["한미상호방위조약","한미방위조약"]},
+{p:0,q:"임시 수도 부산에서 계엄령 아래 대통령 직선제로 바꾼 개헌은?",d:"발췌 개헌",a:["발췌개헌","1차개헌","제1차개헌"]},
+{p:0,q:"초대 대통령의 중임 제한을 없앤 개헌의 별칭은?",d:"사사오입 개헌",a:["사사오입개헌","사사오입","2차개헌","제2차개헌"]},
+{p:0,q:"평화 통일을 주장하다 진보당 사건으로 사형당한 인물은?",d:"조봉암",a:["조봉암"]},
+{p:0,q:"전후 미국 원조로 발달한 제분·제당·면방직 산업은?",d:"삼백 산업",a:["삼백산업","삼백"]},
+{p:0,q:"전후 북한이 노동력 동원을 위해 벌인 운동은?",d:"천리마 운동",a:["천리마운동","천리마"]},
+
+{p:1,q:"이승만 정부는 마산 시위를 누구의 배후라고 발표했나?",d:"공산당",a:["공산당","공산당배후","공산주의자"]},
+{p:1,q:"4·19 혁명에서 이승만이 하야한 날짜(월·일)는?",d:"4월 26일",a:["4월26일","4월26","426"]},
+{p:1,q:"장면 내각 때 개헌으로 바뀐 정부 형태는?",d:"내각 책임제",a:["내각책임제","의원내각제","내각제","내각책임제양원제"]},
+{p:1,q:"5·16 군사 정변 직후 설치된 정보 기관은?",d:"중앙정보부",a:["중앙정보부","중정"]},
+{p:1,q:"한일 회담에서 비밀 회담을 한 두 인물은?",d:"김종필·오히라",k:[["김종필","오히라"]]},
+{p:1,q:"베트남 파병과 관련해 미국과 맺은 문서는?",d:"브라운 각서",a:["브라운각서"]},
+{p:1,q:"박정희가 3선에 성공한 대선의 상대 후보는?",d:"김대중",a:["김대중"]},
+{p:1,q:"유신 헌법에서 대통령을 선출한 기구는?",d:"통일 주체 국민 회의",a:["통일주체국민회의"]},
+{p:1,q:"YH 무역 사건 이후 의원직이 제명된 인물은?",d:"김영삼",a:["김영삼"]},
+{p:1,q:"박정희를 피살한 인물은?",d:"김재규",a:["김재규"]},
+{p:1,q:"12·12 사태로 군권을 장악한 세력은?",d:"신군부(전두환·노태우 등)",a:["신군부"],k:[["전두환","노태우"]]},
+{p:1,q:"5·18 때 시민이 스스로 치안을 유지하며 보인 정신은?",d:"나눔과 연대",a:["나눔과연대","나눔","연대"]},
+{p:1,q:"5·18 민주화 운동 기록물이 등재된 유네스코 목록은?",d:"세계 기록 유산",a:["세계기록유산","유네스코세계기록유산","세계기록유산등재"]},
+{p:1,q:"박종철 고문치사 사건 때 경찰이 은폐하려고 한 말은?",d:"\"탁 치니 억\"",a:["탁치니억","탁치니억하고죽었다"]},
+{p:1,q:"직선제 개헌 논의를 금지한 조치는?",d:"4·13 호헌 조치",a:["413호헌조치","호헌조치","413호헌"]},
+
+{p:2,q:"제1·2차 경제 개발 5개년 계획은 어떤 산업 중심이었나?",d:"노동 집약적 경공업(신발·의류·가발 등)",k:[["경공업"],["노동집약"]]},
+{p:2,q:"석유 파동을 중동 건설 진출로 극복해 들어온 자금은?",d:"오일 머니",a:["오일머니"]},
+{p:2,q:"3저 호황의 세 가지 조건은?",d:"저달러·저유가·저금리",k:[["저달러","저유가","저금리"]]},
+{p:2,q:"광주 대단지 사건은 무엇 때문에 일어났나?",d:"철거민의 집단 이주",k:[["철거"],["집단이주"]]},
+{p:2,q:"정부가 저임금 유지를 위해 쌀값을 낮춘 정책은?",d:"저곡가 정책",a:["저곡가정책","저곡가"]},
+{p:2,q:"우리나라 최초의 공해병은?",d:"온산병",a:["온산병"]},
+{p:2,q:"중학교 무시험 추첨제의 속칭은?",d:"뺑뺑이",a:["뺑뺑이"]},
+
+{p:3,q:"최초의 선거에 의한 여야 정권 교체를 이룬 대통령은?",d:"김대중",a:["김대중"]},
+{p:3,q:"한국은 OECD의 몇 번째 회원국으로 가입했나?",d:"29번째",a:["29번째","29번","29"]},
+{p:3,q:"외환 위기 때 시민이 참여한 연대 운동은?",d:"금 모으기 운동",a:["금모으기운동","금모으기"]},
+{p:3,q:"이명박 정부가 중단한 남북 사업은?",d:"금강산 관광",a:["금강산관광"]},
+{p:3,q:"박근혜 대통령을 파면한 기관은?",d:"헌법 재판소",a:["헌법재판소","헌재"]},
+{p:3,q:"한국이 최초로 FTA를 맺은 나라는?",d:"칠레",a:["칠레"]},
+{p:3,q:"북한이 김일성 유일 지배 체제를 위해 내세운 사상은?",d:"주체사상",a:["주체사상","주체"]},
+{p:3,q:"일본이 독도를 시마네현에 불법 편입한 해는?",d:"1905년",a:["1905","1905년"]}
+];
+
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+const KEY="khq_v1";
+let store=JSON.parse(localStorage.getItem(KEY)||'{"wrong":[],"best":null,"runs":0}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(store));
+let list=[],idx=0,score=0,wrong=[],answered=false;
+
+function check(item,input){
+  const n=norm(input);if(!n)return false;
+  if((item.a||[]).some(x=>norm(x)===n))return true;
+  return (item.k||[]).some(g=>g.every(w=>n.includes(norm(w))));
+}
+function show(id){["home","quiz","result"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function home(){
+  $("total").textContent=Q.length;
+  const m=$("modes");m.innerHTML="";
+  const add=(t,s,fn,dis)=>{const b=document.createElement("button");b.className="btn";b.innerHTML=t+"<small>"+s+"</small>";b.disabled=!!dis;b.onclick=fn;m.appendChild(b)};
+  add("전체",Q.length+"문항",()=>start(Q.map((_,i)=>i)));
+  P.forEach((n,pi)=>{const ids=Q.map((x,i)=>x.p===pi?i:-1).filter(i=>i>=0);add(n,ids.length+"문항",()=>start(ids))});
+  const w=store.wrong.filter(i=>Q[i]);
+  add("틀린 문제만",w.length?w.length+"문항":"기록 없음",()=>start(w),!w.length);
+  $("stat").textContent=store.runs?("푼 횟수 "+store.runs+"회 · 최고 점수 "+store.best+"%"):"아직 기록이 없습니다.";
+  show("home");
+}
+function start(ids){
+  if(!ids.length)return;
+  list=$("shuffle").checked?shuf(ids):ids.slice();
+  idx=0;score=0;wrong=[];render();show("quiz");
+}
+function render(){
+  const i=list[idx],it=Q[i];answered=false;
+  $("pos").textContent=(idx+1)+" / "+list.length;
+  $("sc").textContent="정답 "+score;
+  $("pb").style.width=(idx/list.length*100)+"%";
+  $("part").textContent=P[it.p];
+  $("qt").textContent=it.q;
+  const a=$("ans");a.value="";a.disabled=false;$("fb").innerHTML="";
+  $("acts").classList.remove("hide");$("after").classList.add("hide");$("override").classList.add("hide");
+  a.focus();
+}
+function finishQ(ok,userAns){
+  answered=true;
+  const i=list[idx],it=Q[i];
+  $("ans").disabled=true;
+  if(ok){score++;store.wrong=store.wrong.filter(x=>x!==i)}
+  else{wrong.push(i);if(!store.wrong.includes(i))store.wrong.push(i)}
+  save();
+  $("fb").innerHTML=ok?'<div class="fb ok"><b>정답입니다.</b></div>':'<div class="fb no">오답<br>정답: <b>'+it.d+'</b></div>';
+  $("sc").textContent="정답 "+score;
+  $("acts").classList.add("hide");$("after").classList.remove("hide");
+  $("override").classList.toggle("hide",ok||!userAns);
+  $("next").textContent=idx===list.length-1?"결과 보기":"다음 문제";
+  $("next").focus();
+}
+function submit(){
+  if(answered)return;
+  const v=$("ans").value;
+  if(!norm(v)){$("ans").focus();return}
+  finishQ(check(Q[list[idx]],v),v);
+}
+function override(){
+  const i=list[idx];
+  wrong=wrong.filter(x=>x!==i);score++;
+  store.wrong=store.wrong.filter(x=>x!==i);save();
+  $("fb").innerHTML='<div class="fb ok"><b>정답으로 처리했습니다.</b></div>';
+  $("sc").textContent="정답 "+score;$("override").classList.add("hide");
+}
+function next(){
+  if(idx<list.length-1){idx++;render()}else end();
+}
+function end(){
+  $("pb").style.width="100%";
+  const pct=Math.round(score/list.length*100);
+  store.runs++;store.best=Math.max(store.best||0,pct);save();
+  $("rs").textContent=score+" / "+list.length;
+  $("rp").textContent="정답률 "+pct+"%";
+  $("wrongCard").classList.toggle("hide",!wrong.length);
+  $("wl").innerHTML=wrong.map(i=>'<li>'+Q[i].q+'<br><span class="a">'+Q[i].d+'</span></li>').join("");
+  $("retryWrong").classList.toggle("hide",!wrong.length);
+  show("result");
+}
+$("submit").onclick=submit;
+$("skip").onclick=()=>{if(!answered)finishQ(false,"")};
+$("next").onclick=next;
+$("override").onclick=override;
+$("quit").onclick=()=>{if(confirm("퀴즈를 종료할까요?"))home()};
+$("again").onclick=()=>start(list.slice());
+$("retryWrong").onclick=()=>start(wrong.slice());
+$("toHome").onclick=home;
+$("resetBtn").onclick=()=>{if(confirm("기록을 모두 지울까요?")){store={wrong:[],best:null,runs:0};save();home()}};
+$("ans").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&answered&&!$("quiz").classList.contains("hide")&&document.activeElement!==$("next")){e.preventDefault();next()}});
+home();
+</script>
+</body>
+</html>
